@@ -1,67 +1,71 @@
 /*
-    Iced (Dis)Assembler
-    C-Compatible Exports
-  
-    TetzkatLipHoka 2022-2026
+	Iced (Dis)Assembler
+	C-Compatible Exports
+
+	TetzkatLipHoka 2022-2026
 */
 
-#![allow( non_snake_case )]
-#![allow( dead_code )] // TFormatterType
+#![allow(non_snake_case)]
+#![allow(dead_code)] // TFormatterType
 extern crate libc;
 
-mod FreeMemory;
-mod Mnemonic;
+mod CallerString;
 mod Code;
-mod Register;
-mod OpKind;
-mod RoundingControl;
-mod MemorySize;
-mod CodeSize;
+mod EnumsAsString; // generated
+mod FreeMemory;
+mod Handles;
 mod Instruction;
+#[cfg(test)]
+mod LayoutTest;
+mod MemorySize;
+mod Register;
 
+#[cfg(feature = "op_code_info")]
 mod OpCodeInfo;
-mod MandatoryPrefix;
-mod OpCodeOperandKind;
-mod OpCodeTableKind;
 
-mod CPUIdFeature;
-mod ConditionCode;
-mod FlowControl;
-mod OpAccess;
+#[cfg(feature = "instr_info")]
 mod InstructionInfoFactory;
 
-mod MvexEHBit;
-mod MvexTupleTypeLutKind;
-mod MvexConvFn;
-mod MvexRegMemConv;
+#[cfg(feature = "instr_create")]
+#[rustfmt::skip]
+mod InstructionWith; // generated
+#[cfg(feature = "instr_create")]
+mod MemoryOperand;
 
-mod RepPrefixKind;
-mod InstructionWith;
-
-mod EncodingKind;
-mod TupleType;
-mod DecoderError;
+#[cfg(feature = "decoder")]
 mod Decoder;
 
+#[cfg(feature = "encoder")]
 mod Encoder;
 
+#[cfg(feature = "block_encoder")]
 mod BlockEncoder;
 
-mod FormatterTextKind;
-mod NumberBase;
-mod MemorySizeOptions;
+#[cfg(feature = "text_asm")]
+mod TextAssembler;
 
-mod SymbolResolver;
+#[cfg(any(feature = "gas", feature = "intel", feature = "masm", feature = "nasm"))]
 mod OptionsProvider;
+#[cfg(any(feature = "gas", feature = "intel", feature = "masm", feature = "nasm"))]
 mod OutputCallback;
+#[cfg(feature = "formatter")]
+mod SymbolResolver;
 mod VirtualAddressResolver;
 
-mod Formatter;
-mod MasmFormatter;
-mod NasmFormatter;
-mod GasFormatter;
-mod IntelFormatter;
+#[cfg(feature = "fast_fmt")]
 mod FastFormatter;
+#[cfg(feature = "formatter")]
+mod Formatter;
+#[cfg(feature = "gas")]
+mod GasFormatter;
+#[cfg(feature = "intel")]
+mod IntelFormatter;
+#[cfg(feature = "masm")]
+mod MasmFormatter;
+#[cfg(feature = "nasm")]
+mod NasmFormatter;
 // ~100KB more
-mod SpecializedFormatterTraitOptions;
+#[cfg(feature = "fast_fmt")]
 mod SpecializedFormatter;
+#[cfg(feature = "fast_fmt")]
+mod SpecializedFormatterTraitOptions;

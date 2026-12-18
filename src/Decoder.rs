@@ -1,12 +1,12 @@
 /*
-    Iced (Dis)Assembler
-    C-Compatible Exports
-  
-    TetzkatLipHoka 2022-2026
+	Iced (Dis)Assembler
+	C-Compatible Exports
+
+	TetzkatLipHoka 2022-2026
 */
 
-use iced_x86::{Instruction, Decoder, ConstantOffsets};
-use std::{slice, ptr::null_mut};
+use iced_x86_rust::{ConstantOffsets, Decoder, Instruction};
+use std::{ptr::null_mut, slice};
 
 // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 // Decoder
@@ -22,12 +22,12 @@ use std::{slice, ptr::null_mut};
 // * `data`: ByteSize of `Data`
 // * `options`: Decoder options, `0` or eg. `DecoderOptions::NO_INVALID_CHECK | DecoderOptions::AMD`
 #[no_mangle]
-pub extern "C" fn Decoder_Create( Bitness: u32, Data: *const u8, DataSize : usize, IP: u64, Options: u32 ) -> *mut Decoder<'static> {
-    let data2 = unsafe { slice::from_raw_parts( Data, DataSize ) };
-    match Decoder::try_with_ip( Bitness, data2, IP, Options ) {
-        Ok( value ) => return Box::into_raw( Box::new( value ) ),
-        Err( _e ) => return null_mut()
-    }
+pub extern "C" fn Decoder_Create(Bitness: u32, Data: *const u8, DataSize: usize, IP: u64, Options: u32) -> *mut Decoder<'static> {
+	let data2 = unsafe { slice::from_raw_parts(Data, DataSize) };
+	match Decoder::try_with_ip(Bitness, data2, IP, Options) {
+		Ok(value) => crate::Handles::new_handle(value),
+		Err(_e) => null_mut(),
+	}
 }
 
 // Returns `true` if there's at least one more byte to decode. It doesn't verify that the
@@ -37,171 +37,143 @@ pub extern "C" fn Decoder_Create( Bitness: u32, Data: *const u8, DataSize : usiz
 // It's not required to call this method. If this method returns `false`, then [ `decode_out()` ]
 // and [ `decode()` ] will return an instruction whose [ `code()` ] == [ `Code::INVALID` ].
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_CanDecode( Decoder: *mut Decoder ) -> bool {
-    if Decoder.is_null() {
-        return false;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_CanDecode(Decoder: *mut Decoder) -> bool {
+	if Decoder.is_null() {
+		return false;
+	}
+	let obj = &*Decoder;
 
-    let value = obj.can_decode();
-
-    let _ = Box::into_raw( obj );
-
-    return value;
+	obj.can_decode()
 }
 
 // Gets the current `IP`/`EIP`/`RIP` value, see also [ `position()` ]
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetIP( Decoder: *mut Decoder ) -> u64 {
-    if Decoder.is_null() {
-        return 0;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_GetIP(Decoder: *mut Decoder) -> u64 {
+	if Decoder.is_null() {
+		return 0;
+	}
+	let obj = &*Decoder;
 
-    let value = obj.ip();
-
-    let _ = Box::into_raw( obj );
-
-    return value;
+	obj.ip()
 }
 
 // Sets the current `IP`/`EIP`/`RIP` value, see also [ `try_set_position()` ]
 // This method only updates the IP value, it does not change the data position, use [ `try_set_position()` ] to change the position.
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_SetIP( Decoder: *mut Decoder, Value : u64 ) -> bool {
-    if Decoder.is_null() {
-        return false;
-    }
-    let mut obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_SetIP(Decoder: *mut Decoder, Value: u64) -> bool {
+	if Decoder.is_null() {
+		return false;
+	}
+	let obj = &mut *Decoder;
 
-    obj.set_ip( Value );
+	obj.set_ip(Value);
 
-    let _ = Box::into_raw( obj );
-
-    return true;
+	true
 }
 
 // Gets the bitness ( 16, 32 or 64 )
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetBitness( Decoder: *mut Decoder ) -> u32 {
-    if Decoder.is_null() {
-        return 0;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_GetBitness(Decoder: *mut Decoder) -> u32 {
+	if Decoder.is_null() {
+		return 0;
+	}
+	let obj = &*Decoder;
 
-    let value = obj.bitness();
-
-    let _ = Box::into_raw( obj );
-
-    return value;
+	obj.bitness()
 }
 
 // Gets the max value that can be passed to [ `try_set_position()` ]. This is the size of the data that gets
 // decoded to instructions and it's the length of the slice that was passed to the constructor.
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetMaxPosition( Decoder: *mut Decoder ) -> usize {
-    if Decoder.is_null() {
-        return 0;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_GetMaxPosition(Decoder: *mut Decoder) -> usize {
+	if Decoder.is_null() {
+		return 0;
+	}
+	let obj = &*Decoder;
 
-    let value = obj.max_position();
-
-    let _ = Box::into_raw( obj );
- 
-    return value;
+	obj.max_position()
 }
 
 // Gets the current data position. This value is always <= [ `max_position()` ].
 // When [ `position()` ] == [ `max_position()` ], it's not possible to decode more
 // instructions and [ `can_decode()` ] returns `false`.
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetPosition( Decoder: *mut Decoder ) -> usize {
-    if Decoder.is_null() {
-        return 0;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_GetPosition(Decoder: *mut Decoder) -> usize {
+	if Decoder.is_null() {
+		return 0;
+	}
+	let obj = &*Decoder;
 
-    let value = obj.position();
-
-    let _ = Box::into_raw( obj );
- 
-    return value;
+	obj.position()
 }
 
 // Sets the current data position, which is the index into the data passed to the constructor.
 // This value is always <= [ `max_position()` ]
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_SetPosition( Decoder: *mut Decoder, Value : usize ) -> bool {
-    if Decoder.is_null() {
-        return false;
-    }
-    let mut obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_SetPosition(Decoder: *mut Decoder, Value: usize) -> bool {
+	if Decoder.is_null() {
+		return false;
+	}
+	let obj = &mut *Decoder;
 
-    let value = obj.set_position( Value );
+	let value = obj.set_position(Value);
 
-    let _ = Box::into_raw( obj );
-
-    return value.is_ok();
+	value.is_ok()
 }
 
 // Gets the last decoder error. Unless you need to know the reason it failed,
 // it's better to check [ `instruction.is_invalid()` ].
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetLastError( Decoder: *mut Decoder ) -> u8 { // FFI-Unsafe: TDecoderError
-    if Decoder.is_null() {
-        return 0;// TDecoderError::None;
-    }
-    let obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_GetLastError(Decoder: *mut Decoder) -> u8 {
+	// FFI-Unsafe: TDecoderError
+	if Decoder.is_null() {
+		return 0; // TDecoderError::None;
+	}
+	let obj = &*Decoder;
 
-    let value: u8/*TDecoderError*/ = obj.last_error() as u8;
+	let value: u8/*TDecoderError*/ = obj.last_error() as u8;
 
-    let _ = Box::into_raw( obj );
-   
-    return value;
+	value
 }
 
 // Decodes and returns the next instruction, see also [ `decode_out( &mut Instruction )` ]
 // which avoids copying the decoded instruction to the caller's return variable.
 // See also [ `last_error()` ].
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_Decode( Decoder: *mut Decoder, Instruction: *mut Instruction ) {
-    if Decoder.is_null() {
-        return;
-    }
-    if Instruction.is_null() {
-        return;
-    }    
-    let mut obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_Decode(Decoder: *mut Decoder, Instruction: *mut Instruction) {
+	if Decoder.is_null() {
+		return;
+	}
+	if Instruction.is_null() {
+		return;
+	}
+	let obj = &mut *Decoder;
 
-    obj.decode_out( Instruction.as_mut().unwrap() );
-
-    let _ = Box::into_raw( obj );
+	obj.decode_out(Instruction.as_mut().unwrap());
 }
 
-type
-  TDecoderCallback = unsafe extern "C" fn( Instruction: *mut Instruction, Stop : *mut bool, UserData : *const usize );
-pub(crate) type  
-  TDecoderFormatCallback = unsafe extern "C" fn( Instruction: *mut Instruction, Output : *const u8, Size : usize, Stop : *mut bool, UserData : *const usize );  
+pub type TDecoderCallback = Option<unsafe extern "C" fn(Instruction: *mut Instruction, Stop: *mut bool, UserData: *mut core::ffi::c_void)>;
+
+#[cfg(feature = "formatter")]
+pub type TDecoderFormatCallback =
+	Option<unsafe extern "C" fn(Instruction: *mut Instruction, Output: *const u8, Size: usize, Stop: *mut bool, UserData: *mut core::ffi::c_void)>;
 
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_DecodeToEnd( Decoder: *mut Decoder, Callback: Option<TDecoderCallback>, UserData : *const usize ) { 
-    if Decoder.is_null() {
-        return;
-    }
-    if Callback.is_none() {
-        return;
-    }    
-    let mut obj = Box::from_raw( Decoder );
+pub unsafe extern "C" fn Decoder_DecodeToEnd(Decoder: *mut Decoder, Callback: TDecoderCallback, UserData: *mut core::ffi::c_void) {
+	if Decoder.is_null() {
+		return;
+	}
+	if Callback.is_none() {
+		return;
+	}
+	let obj = &mut *Decoder;
 
-    let mut instruction: Instruction = Instruction::new();
-    let mut stop: bool = false;
-    while obj.can_decode() && !stop {
-        obj.decode_out( &mut instruction );
-        Callback.unwrap()( &mut instruction, &mut stop, UserData );
-    }   
-
-    let _ = Box::into_raw( obj );
+	let mut Instruction: Instruction = Instruction::new();
+	let mut Stop: bool = false;
+	while obj.can_decode() && !Stop {
+		obj.decode_out(&mut Instruction);
+		Callback.unwrap()(&mut Instruction, &mut Stop, UserData);
+	}
 }
 
 // Gets the offsets of the constants ( memory displacement and immediate ) in the decoded instruction.
@@ -210,14 +182,15 @@ pub unsafe extern "C" fn Decoder_DecodeToEnd( Decoder: *mut Decoder, Callback: O
 // # Arguments
 // * `instruction`: The latest instruction that was decoded by this decoder
 #[no_mangle]
-pub unsafe extern "C" fn Decoder_GetConstantOffsets( Decoder: *mut Decoder, Instruction: *mut Instruction, ConstantOffsets : *mut ConstantOffsets ) -> bool {
-    if Decoder.is_null() {
-        return false;
-    }
-    let obj = Box::from_raw( Decoder );
-    
-    *ConstantOffsets = obj.get_constant_offsets( Instruction.as_mut().unwrap() );
+pub unsafe extern "C" fn Decoder_GetConstantOffsets(
+	Decoder: *mut Decoder, Instruction: *mut Instruction, ConstantOffsets: *mut ConstantOffsets,
+) -> bool {
+	if Decoder.is_null() || Instruction.is_null() || ConstantOffsets.is_null() {
+		return false;
+	}
+	let obj = &*Decoder;
 
-    let _ = Box::into_raw( obj );
-    return true;
+	*ConstantOffsets = obj.get_constant_offsets(Instruction.as_mut().unwrap());
+
+	true
 }

@@ -17,4 +17,9 @@ cargo build --target i686-pc-windows-msvc --release
 echo Building x86, Debug
 cargo build --target i686-pc-windows-msvc
 
+echo Release DLLs as distributed: target\dist\Iced.dll (x86), target\dist\Iced64.dll (x64)
+if not exist target\dist mkdir target\dist
+copy /y target\i686-pc-windows-msvc\release\Iced.dll target\dist\Iced.dll >nul
+copy /y target\release\Iced.dll target\dist\Iced64.dll >nul
+
 pause

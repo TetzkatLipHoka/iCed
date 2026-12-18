@@ -1,41 +1,73 @@
 [package]
-name = "Iced"
-version = "1.0.6"
+name = "iced-x86-c"
+version = "1.22.0"
 license = "MIT"
 description = "iced-x86 is a blazing fast and correct x86/x64 disassembler, assembler and instruction decoder written in Rust and compiled to WebAssembly"
-homepage = "https://github.com/TetzkatLipHoka/iCed"
-repository = "https://github.com/TetzkatLipHoka/iCed"
+repository = "https://github.com/icedland/iced"
 readme = "README.md"
 keywords = ["disassembler", "delphi", "pascal", "assembler", "x86", "amd64"]
+categories = ["wasm", "development-tools::debugging", "encoding", "hardware-support"]
 edition = "2021"
-rust-version = "1.60.0"
+publish = false
+rust-version = "1.85" # dependencies of cbindgen/winresource (toml, hashbrown, windows-sys)
 build = "build.rs"
 
 [lib]
+name = "Iced"                 # Iced.dll; the x64 build is distributed as Iced64.dll (_Build.bat)
 crate-type = ["cdylib"]      # Creates dynamic lib
 # crate-type = ["staticlib"] # Creates static lib
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
-[package.metadata.winres]
+[package.metadata.winresource]
 FileDescription = ""
-FileVersion = "1.0.6.3"
+FileVersion = "1.0.6.4"
 ProductName = "Iced"
-ProductVersion = "1.2.1.0"
-OriginalFilename = "Iced.dll"
+ProductVersion = "1.2.2.0"
 LegalCopyright = "TetzkatLipHoka © 2022-2026"
 
 [dependencies]
-libc = "0.2.186"
+libc = "0.2.191"
 
 [target.'cfg(windows)'.build-dependencies]
-winres = "0.1.12"
+winresource = "0.1.34"
 
-[dependencies.iced-x86]
-version = "1.21.0"
+[build-dependencies]
+cbindgen = "0.29.4"
+
+[features]
+#default = ["instr_api", "instr_create", "decoder", "encoder", "block_encoder", "op_code_info", "instr_info", "gas", "intel", "masm", "nasm", "fast_fmt", "code_asm", "mvex"]
+default = ["instr_api", "instr_create", "decoder", "encoder", "block_encoder", "op_code_info", "instr_info", "gas", "intel", "masm", "nasm", "fast_fmt", "mvex", "text_asm"]
+base = ["iced-x86-rust/std"]
+formatter = []
+instr_api = ["base"]
+decoder = ["base", "iced-x86-rust/decoder"]
+encoder = ["base", "iced-x86-rust/encoder"]
+block_encoder = ["base", "iced-x86-rust/block_encoder"]
+instr_create = ["base", "iced-x86-rust/encoder"]
+op_code_info = ["base", "iced-x86-rust/op_code_info"]
+instr_info = ["base", "iced-x86-rust/instr_info"]
+gas = ["base", "formatter", "iced-x86-rust/gas"]
+intel = ["base", "formatter", "iced-x86-rust/intel"]
+masm = ["base", "formatter", "iced-x86-rust/masm"]
+nasm = ["base", "formatter", "iced-x86-rust/nasm"]
+fast_fmt = ["base", "formatter", "iced-x86-rust/fast_fmt"]
+no_vex = ["iced-x86-rust/no_vex"]
+no_evex = ["iced-x86-rust/no_evex"]
+no_xop = ["iced-x86-rust/no_xop"]
+no_d3now = ["iced-x86-rust/no_d3now"]
+mvex = ["iced-x86-rust/mvex"]
+text_asm = ["base", "dep:iced-x86-textasm"] # TextAssembler_*: text -> bytes (x86-64), crate iced-x86-textasm
+
+[dependencies.iced-x86-rust]
+package = "iced-x86"
+git = "https://github.com/TetzkatLipHoka/icedland"
+rev = "56d74283d8cb7d4b4336eab22d1e0881316259f6" # branch text-asm: iced with #[repr(C)] Instruction (icedland/iced#579) and iced-x86-textasm
 default-features = false
-#features = ["std", "decoder", "encoder", "block_encoder", "op_code_info", "instr_info", "gas", "intel", "masm", "nasm", "fast_fmt", "code_asm", "mvex"]
-features = ["std", "decoder", "encoder", "block_encoder", "op_code_info", "instr_info", "gas", "intel", "masm", "nasm", "fast_fmt", "mvex"]
+features = ["std"] # a DLL always has std
+
+[dependencies.iced-x86-textasm]
+git = "https://github.com/TetzkatLipHoka/icedland"
+rev = "56d74283d8cb7d4b4336eab22d1e0881316259f6" # branch text-asm: iced with #[repr(C)] Instruction (icedland/iced#579) and iced-x86-textasm
+optional = true
 
 [profile.release]
 codegen-units = 1
