@@ -19,7 +19,7 @@ crate-type = ["cdylib"]      # Creates dynamic lib
 
 [package.metadata.winresource]
 FileDescription = ""
-FileVersion = "1.0.6.4"
+FileVersion = "1.7.0.0"
 ProductName = "Iced"
 ProductVersion = "1.2.2.0"
 LegalCopyright = "TetzkatLipHoka © 2022-2026"
